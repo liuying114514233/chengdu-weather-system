@@ -1,0 +1,365 @@
+{
+  "overview": {
+    "rows": 2507,
+    "start_date": "2020-01-01",
+    "end_date": "2026-11-11",
+    "avg_temp": 17.8,
+    "avg_humidity": 74.4,
+    "hottest": {
+      "date": "2025-08-03",
+      "temp_max": 40.5
+    },
+    "coldest": {
+      "date": "2021-01-12",
+      "temp_min": -4.1
+    },
+    "annual_precip_avg": 1206.9,
+    "annual_sunshine_avg": 2175.3,
+    "annual_rainy_days_avg": 224.8,
+    "full_years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "trend": {
+    "temp_slope_per_year": 0.217,
+    "years": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "yearly": [
+    {
+      "year": 2020,
+      "days": 366,
+      "temp_mean": 17.2,
+      "temp_max": 36.9,
+      "temp_min": -2.0,
+      "precip_sum": 1614.5,
+      "rainy_days": 227,
+      "sunshine_hours": 2157.3
+    },
+    {
+      "year": 2021,
+      "days": 365,
+      "temp_mean": 16.9,
+      "temp_max": 34.1,
+      "temp_min": -4.1,
+      "precip_sum": 1278.2,
+      "rainy_days": 232,
+      "sunshine_hours": 2254.2
+    },
+    {
+      "year": 2022,
+      "days": 365,
+      "temp_mean": 17.4,
+      "temp_max": 40.0,
+      "temp_min": -1.7,
+      "precip_sum": 1092.6,
+      "rainy_days": 218,
+      "sunshine_hours": 2105.4
+    },
+    {
+      "year": 2023,
+      "days": 365,
+      "temp_mean": 17.7,
+      "temp_max": 38.4,
+      "temp_min": -3.7,
+      "precip_sum": 1017.5,
+      "rainy_days": 211,
+      "sunshine_hours": 2141.1
+    },
+    {
+      "year": 2024,
+      "days": 366,
+      "temp_mean": 18.0,
+      "temp_max": 38.3,
+      "temp_min": -3.6,
+      "precip_sum": 1002.6,
+      "rainy_days": 229,
+      "sunshine_hours": 2247.4
+    },
+    {
+      "year": 2025,
+      "days": 365,
+      "temp_mean": 18.0,
+      "temp_max": 40.5,
+      "temp_min": -1.6,
+      "precip_sum": 1236.2,
+      "rainy_days": 232,
+      "sunshine_hours": 2146.3
+    },
+    {
+      "year": 2026,
+      "days": 315,
+      "temp_mean": 20.0,
+      "temp_max": 40.2,
+      "temp_min": -0.2,
+      "precip_sum": 910.6,
+      "rainy_days": 190,
+      "sunshine_hours": 2091.0
+    }
+  ],
+  "monthly": [
+    {
+      "month": 1,
+      "temp_mean": 6.74,
+      "temp_max": 10.63,
+      "temp_min": 3.27,
+      "sunshine_hours": 4.7,
+      "humidity_mean": 76.59,
+      "precip_sum": 18.4,
+      "rainy_days": 14.2
+    },
+    {
+      "month": 2,
+      "temp_mean": 8.84,
+      "temp_max": 12.81,
+      "temp_min": 5.24,
+      "sunshine_hours": 4.54,
+      "humidity_mean": 75.49,
+      "precip_sum": 28.5,
+      "rainy_days": 15.8
+    },
+    {
+      "month": 3,
+      "temp_mean": 14.01,
+      "temp_max": 18.71,
+      "temp_min": 9.66,
+      "sunshine_hours": 5.46,
+      "humidity_mean": 70.69,
+      "precip_sum": 46.5,
+      "rainy_days": 19.3
+    },
+    {
+      "month": 4,
+      "temp_mean": 18.17,
+      "temp_max": 23.19,
+      "temp_min": 13.63,
+      "sunshine_hours": 6.14,
+      "humidity_mean": 69.62,
+      "precip_sum": 94.0,
+      "rainy_days": 20.0
+    },
+    {
+      "month": 5,
+      "temp_mean": 22.43,
+      "temp_max": 27.36,
+      "temp_min": 17.79,
+      "sunshine_hours": 6.68,
+      "humidity_mean": 66.31,
+      "precip_sum": 94.1,
+      "rainy_days": 18.3
+    },
+    {
+      "month": 6,
+      "temp_mean": 25.57,
+      "temp_max": 30.3,
+      "temp_min": 21.36,
+      "sunshine_hours": 7.15,
+      "humidity_mean": 68.05,
+      "precip_sum": 102.8,
+      "rainy_days": 18.0
+    },
+    {
+      "month": 7,
+      "temp_mean": 26.65,
+      "temp_max": 30.97,
+      "temp_min": 22.87,
+      "sunshine_hours": 8.45,
+      "humidity_mean": 79.08,
+      "precip_sum": 250.9,
+      "rainy_days": 23.5
+    },
+    {
+      "month": 8,
+      "temp_mean": 26.91,
+      "temp_max": 31.22,
+      "temp_min": 23.13,
+      "sunshine_hours": 8.32,
+      "humidity_mean": 77.08,
+      "precip_sum": 327.9,
+      "rainy_days": 22.2
+    },
+    {
+      "month": 9,
+      "temp_mean": 23.17,
+      "temp_max": 27.11,
+      "temp_min": 19.86,
+      "sunshine_hours": 6.88,
+      "humidity_mean": 79.84,
+      "precip_sum": 138.1,
+      "rainy_days": 23.5
+    },
+    {
+      "month": 10,
+      "temp_mean": 17.58,
+      "temp_max": 20.79,
+      "temp_min": 15.01,
+      "sunshine_hours": 3.95,
+      "humidity_mean": 80.75,
+      "precip_sum": 68.7,
+      "rainy_days": 24.8
+    },
+    {
+      "month": 11,
+      "temp_mean": 12.86,
+      "temp_max": 16.44,
+      "temp_min": 9.81,
+      "sunshine_hours": 4.52,
+      "humidity_mean": 79.01,
+      "precip_sum": 20.7,
+      "rainy_days": 14.2
+    },
+    {
+      "month": 12,
+      "temp_mean": 7.19,
+      "temp_max": 10.83,
+      "temp_min": 3.92,
+      "sunshine_hours": 4.56,
+      "humidity_mean": 77.9,
+      "precip_sum": 16.3,
+      "rainy_days": 11.0
+    }
+  ],
+  "seasonal": [
+    {
+      "season": "春季",
+      "temp_mean": 18.2,
+      "sunshine_hours": 6.09,
+      "precip_sum": 234.6,
+      "rainy_days": 57.7
+    },
+    {
+      "season": "夏季",
+      "temp_mean": 26.39,
+      "sunshine_hours": 7.98,
+      "precip_sum": 681.5,
+      "rainy_days": 63.7
+    },
+    {
+      "season": "秋季",
+      "temp_mean": 17.87,
+      "sunshine_hours": 5.11,
+      "precip_sum": 227.5,
+      "rainy_days": 62.5
+    },
+    {
+      "season": "冬季",
+      "temp_mean": 7.55,
+      "sunshine_hours": 4.6,
+      "precip_sum": 63.3,
+      "rainy_days": 41.0
+    }
+  ],
+  "corr_top": [
+    {
+      "pair": "radiation_sum ~ et0",
+      "r": 0.942
+    },
+    {
+      "pair": "sunshine_hours ~ radiation_sum",
+      "r": 0.894
+    },
+    {
+      "pair": "temp_mean ~ et0",
+      "r": 0.805
+    },
+    {
+      "pair": "sunshine_hours ~ et0",
+      "r": 0.767
+    },
+    {
+      "pair": "temp_range ~ sunshine_hours",
+      "r": 0.766
+    },
+    {
+      "pair": "temp_range ~ radiation_sum",
+      "r": 0.737
+    },
+    {
+      "pair": "temp_mean ~ radiation_sum",
+      "r": 0.672
+    },
+    {
+      "pair": "temp_range ~ et0",
+      "r": 0.641
+    }
+  ],
+  "extremes": {
+    "hot_days": [
+      {
+        "date": "2025-08-03",
+        "temp_max": 40.5
+      },
+      {
+        "date": "2025-07-17",
+        "temp_max": 40.4
+      },
+      {
+        "date": "2025-08-02",
+        "temp_max": 40.3
+      },
+      {
+        "date": "2026-07-22",
+        "temp_max": 40.2
+      },
+      {
+        "date": "2022-08-23",
+        "temp_max": 40.0
+      }
+    ],
+    "cold_days": [
+      {
+        "date": "2021-01-12",
+        "temp_min": -4.1
+      },
+      {
+        "date": "2021-01-11",
+        "temp_min": -3.7
+      },
+      {
+        "date": "2023-12-17",
+        "temp_min": -3.7
+      },
+      {
+        "date": "2024-01-25",
+        "temp_min": -3.6
+      },
+      {
+        "date": "2023-01-18",
+        "temp_min": -3.5
+      }
+    ],
+    "rain_days": [
+      {
+        "date": "2020-08-11",
+        "precip_sum": 250.9
+      },
+      {
+        "date": "2020-08-16",
+        "precip_sum": 149.7
+      },
+      {
+        "date": "2020-08-12",
+        "precip_sum": 141.8
+      },
+      {
+        "date": "2021-07-15",
+        "precip_sum": 117.5
+      },
+      {
+        "date": "2020-08-15",
+        "precip_sum": 89.2
+      }
+    ]
+  }
+}

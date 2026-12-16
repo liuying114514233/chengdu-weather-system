@@ -1,0 +1,117 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background: #f2f5fa; color: #1f2430; font-size: 14px;
+}
+a { text-decoration: none; color: inherit; }
+
+/* 顶栏 */
+.topbar {
+  height: 58px; background: #12264d; color: #fff; display: flex; align-items: center;
+  padding: 0 28px; gap: 36px; position: sticky; top: 0; z-index: 10;
+  box-shadow: 0 2px 10px rgba(18, 38, 77, .25);
+}
+.brand { font-size: 17px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; }
+.brand span { color: #6fa8ff; }
+.nav { display: flex; gap: 6px; flex: 1; }
+.nav a {
+  padding: 7px 16px; border-radius: 8px; color: #c9d6ee; font-size: 14px; transition: .15s;
+}
+.nav a:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.nav a.active { background: #2f6fed; color: #fff; font-weight: 600; }
+.user { font-size: 13px; color: #c9d6ee; white-space: nowrap; }
+.user a { margin-left: 12px; color: #8fb7ff; }
+
+/* 容器 */
+.container { max-width: 1320px; margin: 22px auto 40px; padding: 0 22px; }
+.page-title { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+.page-sub { color: #6b7486; font-size: 13px; margin-bottom: 18px; }
+
+/* KPI 卡片 */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.kpi {
+  background: #fff; border-radius: 12px; padding: 16px 18px;
+  box-shadow: 0 2px 10px rgba(28, 52, 99, .06); border-left: 4px solid #2f6fed;
+}
+.kpi .label { font-size: 12px; color: #6b7486; margin-bottom: 6px; }
+.kpi .value { font-size: 26px; font-weight: 700; color: #12264d; line-height: 1.15; }
+.kpi .value small { font-size: 13px; font-weight: 400; color: #6b7486; margin-left: 3px; }
+.kpi .hint { font-size: 12px; color: #8a92a3; margin-top: 5px; }
+.kpi.red { border-left-color: #e5484d; }
+.kpi.orange { border-left-color: #f5a524; }
+.kpi.green { border-left-color: #30a46c; }
+.kpi.purple { border-left-color: #7c5cff; }
+
+/* 图表卡片 */
+.card {
+  background: #fff; border-radius: 12px; padding: 16px 18px 10px;
+  box-shadow: 0 2px 10px rgba(28, 52, 99, .06); margin-bottom: 16px;
+}
+.card h3 { font-size: 15px; font-weight: 600; color: #12264d; margin-bottom: 2px; }
+.card .desc { font-size: 12px; color: #8a92a3; margin-bottom: 6px; }
+.chart { width: 100%; height: 320px; }
+.chart.sm { height: 290px; }
+.chart.lg { height: 330px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.row-2-3 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+
+/* 预测页 */
+.predict-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+.today-box { display: flex; gap: 14px; margin: 14px 0 18px; }
+.today-item {
+  flex: 1; background: #f5f8ff; border-radius: 10px; padding: 12px; text-align: center;
+}
+.today-item .t { font-size: 12px; color: #6b7486; }
+.today-item .v { font-size: 20px; font-weight: 700; color: #2f6fed; margin-top: 3px; }
+.pred-result {
+  background: linear-gradient(135deg, #2f6fed, #4b8bff); color: #fff; border-radius: 12px;
+  padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
+}
+.pred-result .date { font-size: 13px; opacity: .9; }
+.pred-result .big { font-size: 44px; font-weight: 700; line-height: 1.1; }
+.pred-result .big small { font-size: 18px; font-weight: 400; }
+.pred-result .side { font-size: 13px; text-align: right; opacity: .92; line-height: 1.8; }
+.btn {
+  display: inline-block; background: #2f6fed; color: #fff; border: none; border-radius: 8px;
+  padding: 9px 22px; font-size: 14px; cursor: pointer; transition: .15s;
+}
+.btn:hover { background: #1f5ad4; }
+.btn.ghost { background: #eef3ff; color: #2f6fed; }
+.btn.ghost:hover { background: #dfe9ff; }
+
+/* 表格 */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid #eef1f6; }
+th { color: #6b7486; font-weight: 600; background: #f8faff; }
+td.num { font-variant-numeric: tabular-nums; }
+.tag { padding: 2px 9px; border-radius: 20px; font-size: 12px; background: #e7f6ee; color: #1a7f4c; }
+.tag.warn { background: #fff3e0; color: #b26a00; }
+.best { color: #1a7f4c; font-weight: 700; }
+
+/* 登录页 */
+body.login-body {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #0f2246 0%, #1c3f80 55%, #2f6fed 100%);
+}
+.login-card {
+  width: 380px; background: #fff; border-radius: 16px; padding: 36px 34px 30px;
+  box-shadow: 0 20px 60px rgba(4, 16, 42, .45);
+}
+.login-card .logo { font-size: 40px; text-align: center; margin-bottom: 6px; }
+.login-card h2 { text-align: center; font-size: 19px; color: #12264d; margin-bottom: 4px; }
+.login-card p.sub { text-align: center; color: #8a92a3; font-size: 12px; margin-bottom: 24px; }
+.login-card label { display: block; font-size: 13px; color: #4b5567; margin: 0 0 6px; }
+.login-card input {
+  width: 100%; padding: 11px 12px; border: 1px solid #d9dfea; border-radius: 8px;
+  font-size: 14px; margin-bottom: 16px; outline: none; transition: .15s;
+}
+.login-card input:focus { border-color: #2f6fed; box-shadow: 0 0 0 3px rgba(47, 111, 237, .15); }
+.login-card .btn { width: 100%; padding: 11px; font-size: 15px; margin-top: 6px; }
+.flash { background: #fdecec; color: #c0392b; font-size: 13px; padding: 9px 12px; border-radius: 8px; margin-bottom: 14px; }
+.login-tip { text-align: center; color: #9aa2b2; font-size: 12px; margin-top: 18px; }
+
+@media (max-width: 980px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .row-2, .row-2-3, .predict-grid { grid-template-columns: 1fr; }
+  .nav a { padding: 6px 10px; font-size: 13px; }
+}

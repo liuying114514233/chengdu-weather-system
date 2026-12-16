@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}气温预测 - 成都天气数据分析与气温预测系统{% endblock %}
+{% block content %}
+<div class="page-title">次日最高气温预测</div>
+<div class="page-sub">基于最近 3 天观测与季节特征，预测下一天成都最高气温（残差建模：今日最高 + 预测变化量）</div>
+
+<div class="predict-grid">
+  <div>
+    <div class="card">
+      <h3>今日实况</h3>
+      <div class="desc" id="base-date">--</div>
+      <div class="today-box">
+        <div class="today-item"><div class="t">最高气温</div><div class="v" id="t-max">--℃</div></div>
+        <div class="today-item"><div class="t">最低气温</div><div class="v" id="t-min">--℃</div></div>
+        <div class="today-item"><div class="t">平均气温</div><div class="v" id="t-mean">--℃</div></div>
+        <div class="today-item"><div class="t">相对湿度</div><div class="v" id="t-hum">--%</div></div>
+      </div>
+      <div class="pred-result">
+        <div>
+          <div class="date" id="pred-date">预测日期 --</div>
+          <div class="big"><span id="pred-temp">--</span><small>℃</small></div>
+        </div>
+        <div class="side">
+          岭回归：<b id="p-ridge">--℃</b><br>
+          随机森林：<b id="p-rf">--℃</b><br>
+          <span id="p-diff">较今日 --</span>
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:10px;">
+        <button class="btn" onclick="loadPredict()">重新预测</button>
+        <a class="btn ghost" href="{{ url_for('dashboard') }}">返回数据大屏</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>模型评估（测试集 2025-01-01 ~ 2026-11-10，679 条）</h3>
+      <table>
+        <thead><tr><th>模型</th><th>RMSE（℃）</th><th>MAE（℃）</th><th>R²</th></tr></thead>
+        <tbody id="metrics-body"><tr><td colspan="4">加载中...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>测试集预测效果（最近 120 天）</h3>
+    <div class="desc">灰色：实际最高气温；蓝色：岭回归预测；橙色：随机森林预测</div>
+    <div id="chart-pred" class="chart" style="height:420px;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const C = { red: '#e5484d', blue: '#2f6fed', orange: '#f5a524', grey: '#8b8d98' };
+const fmt = (v, d = 1) => Number(v).toFixed(d);
+
+function loadPredict() {
+  fetch('/api/predict').then(r => r.json()).then(p => {
+    document.getElementById('base-date').textContent = `依据 ${p.based_on} 的观测数据`;
+    document.getElementById('pred-date').textContent = `预测日期 ${p.predict_date}`;
+    document.getElementById('pred-temp').textContent = fmt(p.predict_temp_max);
+    document.getElementById('p-ridge').textContent = fmt(p.predict_temp_max) + '℃';
+    document.getElementById('p-rf').textContent = fmt(p.pred_rf) + '℃';
+    const diff = p.predict_temp_max - p.today_temp_max;
+    document.getElementById('p-diff').textContent = `较今日 ${diff >= 0 ? '+' : ''}${fmt(diff)}℃`;
+    document.getElementById('t-max').textContent = fmt(p.today_temp_max) + '℃';
+    document.getElementById('t-min').textContent = fmt(p.today_temp_min) + '℃';
+  });
+  fetch('/api/overview').then(r => r.json()).then(d => {
+    const l = d.latest;
+    document.getElementById('t-mean').textContent = fmt(l.temp_mean) + '℃';
+    document.getElementById('t-hum').textContent = fmt(l.humidity_mean, 0) + '%';
+  });
+}
+
+fetch('/api/model').then(r => r.json()).then(d => {
+  const rows = Object.entries(d.metrics).map(([name, m]) => {
+    const best = name === '岭回归';
+    return `<tr><td>${name}${best ? ' <span class="tag">主模型</span>' : ''}</td>
+      <td class="num ${best ? 'best' : ''}">${m.RMSE}</td>
+      <td class="num ${best ? 'best' : ''}">${m.MAE}</td>
+      <td class="num ${best ? 'best' : ''}">${m.R2}</td></tr>`;
+  }).join('');
+  document.getElementById('metrics-body').innerHTML = rows;
+});
+
+fetch('/api/predictions?n=120').then(r => r.json()).then(d => {
+  const chart = echarts.init(document.getElementById('chart-pred'));
+  chart.setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { top: 0, right: 6, itemWidth: 14, textStyle: { color: '#4b5567' } },
+    grid: { left: 46, right: 20, top: 42, bottom: 42 },
+    xAxis: { type: 'category', data: d.dates, axisLabel: { color: '#6b7486', formatter: v => v.slice(5) },
+      axisLine: { lineStyle: { color: '#cfd6e4' } } },
+    yAxis: { type: 'value', name: '℃', nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' },
+      splitLine: { lineStyle: { color: '#eef1f6' } } },
+    series: [
+      { name: '随机森林预测', type: 'line', data: d.pred_rf, symbol: 'none', smooth: true, lineStyle: { width: 1.4, color: C.orange }, itemStyle: { color: C.orange } },
+      { name: '岭回归预测', type: 'line', data: d.pred_ridge, symbol: 'none', smooth: true, lineStyle: { width: 1.8, color: C.blue }, itemStyle: { color: C.blue } },
+      { name: '实际最高气温', type: 'line', data: d.actual, symbol: 'none', smooth: true, lineStyle: { width: 2.2, color: C.grey }, itemStyle: { color: C.grey } }
+    ]
+  });
+  window.addEventListener('resize', () => chart.resize());
+});
+
+loadPredict();
+</script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}系统管理 - 成都天气数据分析与气温预测系统{% endblock %}
+{% block content %}
+<div class="page-title">系统管理</div>
+<div class="page-sub">查看数据采集记录、模型评估结果与系统基本信息</div>
+
+<div class="row-2">
+  <div class="card">
+    <h3>系统信息</h3>
+    <table>
+      <tbody>
+        <tr><th style="width:130px;">系统名称</th><td>成都天气数据分析与气温预测系统</td></tr>
+        <tr><th>数据来源</th><td>Open-Meteo Historical Weather API（免 Key）</td></tr>
+        <tr><th>数据区间</th><td>2020-01-01 ~ 2026-11-11（2507 条，18 个字段）</td></tr>
+        <tr><th>数据库</th><td>SQLite：<code>data/db/weather.db</code>（生产可切 MySQL）</td></tr>
+        <tr><th>业务表</th><td><code>dwd_daily_weather</code>、<code>collect_log</code></td></tr>
+        <tr><th>当前用户</th><td>{{ user }}（管理员）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>模型评估结果</h3>
+    <table>
+      <thead><tr><th>模型</th><th>RMSE（℃）</th><th>MAE（℃）</th><th>R²</th></tr></thead>
+      <tbody id="metrics-body"><tr><td colspan="4">加载中...</td></tr></tbody>
+    </table>
+    <div class="desc" style="margin-top:10px;">训练集 <span id="n-train">--</span> 条，测试集 <span id="n-test">--</span> 条（<span id="test-period">--</span>）</div>
+    <div class="card" style="box-shadow:none; padding:10px 0 0; margin:0;">
+      <h3>特征重要性 Top8</h3>
+      <div id="chart-imp" class="chart" style="height:230px;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>数据采集日志</h3>
+  <div class="desc">每次运行采集 / 清洗脚本都会追加一条记录</div>
+  <table>
+    <thead><tr><th style="width:70px;">序号</th><th>运行时间</th><th>数据来源</th><th>记录数</th><th>起始日期</th><th>结束日期</th><th>状态</th></tr></thead>
+    <tbody id="log-body"><tr><td colspan="7">加载中...</td></tr></tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch('/api/model').then(r => r.json()).then(d => {
+  document.getElementById('metrics-body').innerHTML = Object.entries(d.metrics).map(([name, m]) =>
+    `<tr><td>${name}</td><td class="num">${m.RMSE}</td><td class="num">${m.MAE}</td><td class="num">${m.R2}</td></tr>`).join('');
+  document.getElementById('n-train').textContent = d.n_train;
+  document.getElementById('n-test').textContent = d.n_test;
+  document.getElementById('test-period').textContent = d.test_period.join(' ~ ');
+  const imp = Object.entries(d.feature_importance).slice(0, 8).reverse();
+  const chart = echarts.init(document.getElementById('chart-imp'));
+  chart.setOption({
+    tooltip: { trigger: 'axis' },
+    grid: { left: 132, right: 24, top: 8, bottom: 26 },
+    xAxis: { type: 'value', axisLabel: { color: '#6b7486' }, splitLine: { lineStyle: { color: '#eef1f6' } } },
+    yAxis: { type: 'category', data: imp.map(x => x[0]), axisLabel: { color: '#4b5567', fontSize: 11 } },
+    series: [{ type: 'bar', data: imp.map(x => x[1]), barWidth: '55%', itemStyle: { color: '#2f6fed', borderRadius: [0, 4, 4, 0] } }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+});
+
+fetch('/api/logs').then(r => r.json()).then(rows => {
+  document.getElementById('log-body').innerHTML = rows.map((r, i) =>
+    `<tr><td>${rows.length - i}</td><td>${r.run_time || '--'}</td><td>${r.source || '--'}</td>
+      <td class="num">${r.n_records}</td><td>${r.start_date}</td><td>${r.end_date}</td>
+      <td><span class="tag">${r.status === 'success' ? '成功' : r.status}</span></td></tr>`).join('');
+});
+</script>
+{% endblock %}

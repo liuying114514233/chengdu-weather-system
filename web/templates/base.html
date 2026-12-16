@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}成都天气数据分析与气温预测系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">成都天气<span>数据分析与气温预测</span></div>
+  <nav class="nav">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">数据大屏</a>
+    <a href="{{ url_for('predict_page') }}" class="{{ 'active' if active == 'predict' }}">气温预测</a>
+    <a href="{{ url_for('admin_page') }}" class="{{ 'active' if active == 'admin' }}">系统管理</a>
+  </nav>
+  <div class="user">{{ user }}<a href="{{ url_for('logout') }}">退出登录</a></div>
+</header>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

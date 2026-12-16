@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "city": "成都",
+    "latitude": 30.685411,
+    "longitude": 104.00943,
+    "elevation": 503.0,
+    "timezone": "Asia/Shanghai",
+    "start_date": "2020-01-01",
+    "end_date": "2026-11-11",
+    "fetched_at": "2026-12-15 20:47:37",
+    "source": "Open-Meteo Historical Weather API",
+    "n_records": 2507
+  },
+  "rows": 2507,
+  "date_range": [
+    "2020-01-01",
+    "2026-11-11"
+  ],
+  "missing_values_before": {},
+  "missing_values_after": {},
+  "duplicates": 0,
+  "missing_days": 0,
+  "outliers_clipped": {},
+  "columns": [
+    "date",
+    "year",
+    "month",
+    "day",
+    "season",
+    "temp_max",
+    "temp_min",
+    "temp_mean",
+    "temp_range",
+    "humidity_mean",
+    "precip_sum",
+    "precip_hours",
+    "wind_speed_max",
+    "wind_dir",
+    "radiation_sum",
+    "et0",
+    "sunshine_hours",
+    "is_rain"
+  ]
+}

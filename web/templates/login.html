@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 - 成都天气数据分析与气温预测系统</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="logo">🌤️</div>
+    <h2>成都天气数据分析与气温预测系统</h2>
+    <p class="sub">Chengdu Weather Analysis &amp; Temperature Prediction</p>
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <label for="username">用户名</label>
+      <input id="username" name="username" placeholder="请输入用户名" value="admin" required>
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" placeholder="请输入密码" required>
+      <button class="btn" type="submit">登 录</button>
+    </form>
+    <p class="login-tip">演示账号：admin &nbsp;|&nbsp; 密码：admin123</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}数据大屏 - 成都天气数据分析与气温预测系统{% endblock %}
+{% block content %}
+<div class="page-title">成都市天气数据大屏</div>
+<div class="page-sub">数据区间 2020-01-01 ~ 2026-11-11 · 逐日 2507 条 · 来源 Open-Meteo 历史天气 API</div>
+
+<div class="kpi-grid" id="kpi-grid">
+  <div class="kpi"><div class="label">数据总量</div><div class="value" id="k-rows">--<small>条</small></div><div class="hint" id="k-range">--</div></div>
+  <div class="kpi red"><div class="label">年均气温</div><div class="value" id="k-temp">--<small>℃</small></div><div class="hint" id="k-extreme">--</div></div>
+  <div class="kpi green"><div class="label">年均降水量</div><div class="value" id="k-precip">--<small>mm</small></div><div class="hint" id="k-rainy">--</div></div>
+  <div class="kpi orange"><div class="label">年均日照</div><div class="value" id="k-sun">--<small>h</small></div><div class="hint">完整年份 2020—2025 平均</div></div>
+  <div class="kpi purple"><div class="label">最新观测</div><div class="value" id="k-latest">--</div><div class="hint" id="k-latest-date">--</div></div>
+  <div class="kpi"><div class="label">次日最高气温预测</div><div class="value" id="k-pred">--<small>℃</small></div><div class="hint" id="k-pred-date">--</div></div>
+  <div class="kpi red"><div class="label">极端最高 / 最低</div><div class="value" id="k-ext">--</div><div class="hint" id="k-ext-date">--</div></div>
+  <div class="kpi green"><div class="label">预测模型 R²</div><div class="value" id="k-r2">--</div><div class="hint" id="k-rmse">--</div></div>
+</div>
+
+<div class="card">
+  <h3>月度气候态</h3>
+  <div class="desc">多年平均降水（柱）+ 月均温 / 月均最高温 / 月均最低温（线），单位：mm / ℃</div>
+  <div id="chart-monthly" class="chart lg"></div>
+</div>
+
+<div class="row-2">
+  <div class="card">
+    <h3>年度气温与降水变化</h3>
+    <div class="desc">2020—2025 完整年份，柱：年降水量，线：年均温</div>
+    <div id="chart-yearly" class="chart sm"></div>
+  </div>
+  <div class="card">
+    <h3>四季平均气温与雨日</h3>
+    <div class="desc">柱：季节平均气温，线：平均雨日</div>
+    <div id="chart-seasonal" class="chart sm"></div>
+  </div>
+</div>
+
+<div class="row-2-3">
+  <div class="card">
+    <h3>近 90 天逐日气温</h3>
+    <div class="desc">每日最高 / 平均 / 最低气温变化</div>
+    <div id="chart-series" class="chart sm"></div>
+  </div>
+  <div class="card">
+    <h3>气象要素相关性热力图</h3>
+    <div class="desc">Pearson 相关系数，红色正相关、蓝色负相关</div>
+    <div id="chart-corr" class="chart sm"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const C = { red: '#e5484d', blue: '#2f6fed', orange: '#f5a524', green: '#30a46c', grey: '#8b8d98' };
+const baseGrid = { left: 48, right: 54, top: 42, bottom: 30 };
+const axisLine = { lineStyle: { color: '#cfd6e4' } };
+const splitLine = { lineStyle: { color: '#eef1f6' } };
+const charts = [];
+function initChart(id) { const c = echarts.init(document.getElementById(id)); charts.push(c); return c; }
+window.addEventListener('resize', () => charts.forEach(c => c.resize()));
+const fmt = (v, d = 1) => Number(v).toFixed(d);
+
+fetch('/api/overview').then(r => r.json()).then(d => {
+  const o = d.overview, l = d.latest, p = d.predict, m = d.metrics['岭回归'];
+  document.getElementById('k-rows').innerHTML = `${o.rows}<small>条</small>`;
+  document.getElementById('k-range').textContent = `${o.start_date} ~ ${o.end_date}`;
+  document.getElementById('k-temp').innerHTML = `${o.avg_temp}<small>℃</small>`;
+  document.getElementById('k-extreme').textContent = `均湿度 ${o.avg_humidity}%`;
+  document.getElementById('k-precip').innerHTML = `${o.annual_precip_avg}<small>mm</small>`;
+  document.getElementById('k-rainy').textContent = `年均雨日 ${o.annual_rainy_days_avg} 天`;
+  document.getElementById('k-sun').innerHTML = `${o.annual_sunshine_avg}<small>h</small>`;
+  document.getElementById('k-latest').innerHTML = `${fmt(l.temp_max)} / ${fmt(l.temp_min)}<small>℃</small>`;
+  document.getElementById('k-latest-date').textContent = `${l.date} 最高 / 最低（湿度 ${fmt(l.humidity_mean, 0)}%）`;
+  document.getElementById('k-pred').innerHTML = `${fmt(p.predict_temp_max)}<small>℃</small>`;
+  document.getElementById('k-pred-date').textContent = `预测 ${p.predict_date}（依据 ${p.based_on}，今日 ${fmt(p.today_temp_max)}℃）`;
+  document.getElementById('k-ext').innerHTML = `${o.hottest.temp_max} / ${o.coldest.temp_min}<small>℃</small>`;
+  document.getElementById('k-ext-date').textContent = `最热 ${o.hottest.date} · 最冷 ${o.coldest.date}`;
+  document.getElementById('k-r2').textContent = fmt(m.R2, 3);
+  document.getElementById('k-rmse').textContent = `RMSE ${m.RMSE}℃ · MAE ${m.MAE}℃`;
+});
+
+// 1) 月度气候态
+fetch('/api/monthly').then(r => r.json()).then(d => {
+  initChart('chart-monthly').setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { top: 0, right: 10, itemWidth: 14, textStyle: { color: '#4b5567' } },
+    grid: { ...baseGrid, top: 46 },
+    xAxis: { type: 'category', data: d.map(x => x.month + '月'), axisLine, axisLabel: { color: '#6b7486' } },
+    yAxis: [
+      { type: 'value', name: '降水(mm)', nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' }, splitLine },
+      { type: 'value', name: '气温(℃)', nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' }, splitLine: { show: false } }
+    ],
+    series: [
+      { name: '月降水量', type: 'bar', data: d.map(x => x.precip_sum), barWidth: '42%', itemStyle: { color: 'rgba(47,111,237,.35)', borderRadius: [4, 4, 0, 0] } },
+      { name: '月均温', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6, data: d.map(x => x.temp_mean), lineStyle: { width: 2.5, color: C.red }, itemStyle: { color: C.red } },
+      { name: '月均最高温', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'none', data: d.map(x => x.temp_max), lineStyle: { type: 'dashed', color: C.orange } },
+      { name: '月均最低温', type: 'line', yAxisIndex: 1, smooth: true, symbol: 'none', data: d.map(x => x.temp_min), lineStyle: { type: 'dashed', color: C.blue } }
+    ]
+  });
+});
+
+// 2) 年度趋势
+fetch('/api/yearly').then(r => r.json()).then(d => {
+  const y = d.filter(x => x.year <= 2025);
+  initChart('chart-yearly').setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { top: 0, right: 6, itemWidth: 14, textStyle: { color: '#4b5567' } },
+    grid: baseGrid,
+    xAxis: { type: 'category', data: y.map(x => x.year), axisLine, axisLabel: { color: '#6b7486' } },
+    yAxis: [
+      { type: 'value', name: '降水(mm)', nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' }, splitLine },
+      { type: 'value', name: '气温(℃)', min: 15, max: 20, nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' }, splitLine: { show: false } }
+    ],
+    series: [
+      { name: '年降水量', type: 'bar', data: y.map(x => x.precip_sum), barWidth: '40%', itemStyle: { color: 'rgba(47,111,237,.35)', borderRadius: [4, 4, 0, 0] } },
+      { name: '年均温', type: 'line', yAxisIndex: 1, data: y.map(x => x.temp_mean), symbolSize: 7, lineStyle: { width: 2.5, color: C.red }, itemStyle: { color: C.red } }
+    ]
+  });
+});
+
+// 3) 季节分布
+fetch('/api/seasonal').then(r => r.json()).then(d => {
+  initChart('chart-seasonal').setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { top: 0, right: 6, itemWidth: 14, textStyle: { color: '#4b5567' } },
+    grid: baseGrid,
+    xAxis: { type: 'category', data: d.map(x => x.season), axisLine, axisLabel: { color: '#6b7486' } },
+    yAxis: [
+      { type: 'value', name: '气温(℃)', nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' }, splitLine },
+      { type: 'value', axisLabel: { color: '#6b7486', formatter: '{value} 天' }, splitLine: { show: false } }
+    ],
+    series: [
+      { name: '平均气温', type: 'bar', data: d.map(x => x.temp_mean), barWidth: '42%', label: { show: true, position: 'top', formatter: '{c}℃', color: '#4b5567' },
+        itemStyle: { borderRadius: [5, 5, 0, 0], color: (p) => ['#30a46c', '#e5484d', '#f5a524', '#2f6fed'][p.dataIndex] } },
+      { name: '平均雨日', type: 'line', yAxisIndex: 1, data: d.map(x => x.rainy_days), symbolSize: 7, lineStyle: { width: 2, color: C.grey }, itemStyle: { color: C.grey } }
+    ]
+  });
+});
+
+// 4) 近 90 天逐日气温
+fetch('/api/series?days=90').then(r => r.json()).then(d => {
+  initChart('chart-series').setOption({
+    tooltip: { trigger: 'axis' },
+    legend: { top: 0, right: 6, itemWidth: 14, textStyle: { color: '#4b5567' } },
+    grid: baseGrid,
+    xAxis: { type: 'category', data: d.dates, axisLine, axisLabel: { color: '#6b7486', formatter: v => v.slice(5) } },
+    yAxis: { type: 'value', name: '℃', nameTextStyle: { color: '#6b7486' }, axisLabel: { color: '#6b7486' }, splitLine },
+    series: [
+      { name: '最高气温', type: 'line', data: d.temp_max, smooth: true, symbol: 'none', lineStyle: { width: 2, color: C.red }, itemStyle: { color: C.red } },
+      { name: '平均气温', type: 'line', data: d.temp_mean, smooth: true, symbol: 'none', lineStyle: { width: 2, color: C.orange }, itemStyle: { color: C.orange } },
+      { name: '最低气温', type: 'line', data: d.temp_min, smooth: true, symbol: 'none', lineStyle: { width: 2, color: C.blue }, itemStyle: { color: C.blue } }
+    ]
+  });
+});
+
+// 5) 相关性热力图
+fetch('/api/corr').then(r => r.json()).then(d => {
+  const data = [];
+  d.values.forEach((row, i) => row.forEach((v, j) => data.push([j, i, v])));
+  initChart('chart-corr').setOption({
+    tooltip: { position: 'top', formatter: p => `${d.labels[p.value[1]]} ~ ${d.labels[p.value[0]]}：${p.value[2]}` },
+    grid: { left: 54, right: 16, top: 10, bottom: 48 },
+    xAxis: { type: 'category', data: d.labels, axisLabel: { color: '#6b7486', rotate: 30 }, splitArea: { show: true } },
+    yAxis: { type: 'category', data: d.labels, axisLabel: { color: '#6b7486' }, splitArea: { show: true } },
+    visualMap: { min: -1, max: 1, calculable: true, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 12, itemHeight: 90,
+      inRange: { color: ['#3b82f6', '#f3f6fb', '#e5484d'] }, textStyle: { color: '#6b7486' } },
+    series: [{
+      type: 'heatmap', data,
+      label: { show: true, fontSize: 10, color: '#1f2430', formatter: p => p.value[2].toFixed(2) },
+      emphasis: { itemStyle: { shadowBlur: 6, shadowColor: 'rgba(0,0,0,.25)' } }
+    }]
+  });
+});
+</script>
+{% endblock %}
